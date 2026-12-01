@@ -1,0 +1,10 @@
+streamlit
+scikit-learn==1.9.1
+numpy
+pandas
+joblib
+nltk
+trafilatura
+requests
+beautifulsoup4
+lxml
