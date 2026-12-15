@@ -242,6 +242,62 @@ st.markdown("""
         line-height: 1.5 !important;
     }
 
+    /* ── Tabel Probabilitas 5 Kategori (Header 2 Baris, Muat Penuh Tanpa Terpotong) ── */
+    .prob-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #ffffff;
+        border: 1px solid #dcd8d0;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 0.6rem 0 1.6rem;
+        font-family: 'Consolas', 'Courier New', monospace !important;
+        font-size: 0.85rem;
+        table-layout: fixed;
+    }
+    .prob-table th {
+        background: #f4f1eb;
+        color: #141425;
+        font-weight: 700;
+        text-align: center;
+        padding: 0.7rem 0.45rem;
+        border-bottom: 1px solid #d5d0c8;
+        border-right: 1px solid #e8e4dc;
+        line-height: 1.35;
+        vertical-align: middle;
+        word-wrap: break-word;
+    }
+    .prob-table th:first-child {
+        text-align: left;
+        padding-left: 0.9rem;
+        width: 22%;
+    }
+    .prob-table th:last-child, .prob-table td:last-child {
+        border-right: none;
+    }
+    .prob-table td {
+        padding: 0.6rem 0.6rem;
+        border-bottom: 1px solid #efece6;
+        border-right: 1px solid #f0ede7;
+        color: #222222;
+        text-align: right;
+        vertical-align: middle;
+    }
+    .prob-table td:first-child {
+        text-align: left;
+        padding-left: 0.9rem;
+        font-weight: 700;
+        color: #111111;
+    }
+    .prob-table tr:last-child td {
+        border-bottom: none;
+    }
+    .prob-table tr.top-row td {
+        background: #f9f8f4;
+        font-weight: 700;
+        color: #141425;
+    }
+
     /* ── Footer ── */
     .footer-section {
         margin-top: 3.5rem;
@@ -489,26 +545,46 @@ if data_input_siap is not None:
     </div>
     """, unsafe_allow_html=True)
 
-    # Tabel Probabilitas Lengkap Semua 5 Kategori (Termasuk Perbandingan 3 Model)
+    # Tabel Probabilitas Lengkap Semua 5 Kategori (Header 2 Baris, Semua Kolom Muat Penuh)
     st.markdown("#### Skor Probabilitas Semua 5 Kategori")
     df_prob_all = pd.DataFrame({
         'Kategori': [c.upper() for c in classes],
-        'Model Aktif (%)': [round(p * 100, 2) for p in active_probs],
-        'MNB - Baseline 1 (%)': [round(p * 100, 2) for p in probs_mnb],
-        'Linear SVM - Baseline 2 (%)': [round(p * 100, 2) for p in probs_svm],
-        'Ensemble Soft Voting (%)': [round(p * 100, 2) for p in probs_ens],
+        'Model Aktif (%)': [p * 100 for p in active_probs],
+        'MNB - Baseline 1 (%)': [p * 100 for p in probs_mnb],
+        'Linear SVM - Baseline 2 (%)': [p * 100 for p in probs_svm],
+        'Ensemble Soft Voting (%)': [p * 100 for p in probs_ens],
     }).sort_values(by='Model Aktif (%)', ascending=False).reset_index(drop=True)
 
-    st.dataframe(
-        df_prob_all.style.format({
-            'Model Aktif (%)': '{:.2f}%',
-            'MNB - Baseline 1 (%)': '{:.2f}%',
-            'Linear SVM - Baseline 2 (%)': '{:.2f}%',
-            'Ensemble Soft Voting (%)': '{:.2f}%',
-        }),
-        width="stretch",
-        hide_index=True
-    )
+    rows_html = ""
+    for idx_row, row in df_prob_all.iterrows():
+        row_cls = " class='top-row'" if idx_row == 0 else ""
+        rows_html += (
+            f"<tr{row_cls}>"
+            f"<td>{row['Kategori']}</td>"
+            f"<td>{row['Model Aktif (%)']:.2f}%</td>"
+            f"<td>{row['MNB - Baseline 1 (%)']:.2f}%</td>"
+            f"<td>{row['Linear SVM - Baseline 2 (%)']:.2f}%</td>"
+            f"<td>{row['Ensemble Soft Voting (%)']:.2f}%</td>"
+            f"</tr>"
+        )
+
+    table_html = f"""
+    <table class="prob-table">
+        <thead>
+            <tr>
+                <th>Kategori</th>
+                <th>Model Aktif<br>(%)</th>
+                <th>MNB -<br>Baseline 1 (%)</th>
+                <th>Linear SVM -<br>Baseline 2 (%)</th>
+                <th>Ensemble Soft<br>Voting (%)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {rows_html}
+        </tbody>
+    </table>
+    """
+    st.markdown(table_html, unsafe_allow_html=True)
 
     st.markdown("#### Grafik Distribusi Probabilitas Kategori")
     df_chart = pd.DataFrame({
